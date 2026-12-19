@@ -1,0 +1,45 @@
+{
+  "data": "synthetic templated sentiment sentences with negation (seed=42)",
+  "vocab_size": 45,
+  "n_train": 1350,
+  "n_test": 450,
+  "model": "LSTM from scratch (emb 16, hidden 24), embeddings+gates+readout trained end-to-end by BPTT with Adam, 80 epochs",
+  "lstm_test_accuracy": 1.0,
+  "lstm_test_f1": 1.0,
+  "lstm_precision": 1.0,
+  "lstm_recall": 1.0,
+  "lstm_confusion": {
+    "tp": 220,
+    "fp": 0,
+    "fn": 0,
+    "tn": 230
+  },
+  "bag_of_words_test_accuracy": 0.6556,
+  "bag_of_words_test_f1": 0.6667,
+  "negated_test_sentences": 150,
+  "lstm_accuracy_on_negated": 1.0,
+  "bag_of_words_accuracy_on_negated": 0.08,
+  "final_training_loss": 0.0005,
+  "example_predictions": [
+    {
+      "text": "the movie was brilliant",
+      "predicted": "positive"
+    },
+    {
+      "text": "the movie was not brilliant",
+      "predicted": "negative"
+    },
+    {
+      "text": "the meal was not terrible",
+      "predicted": "positive"
+    },
+    {
+      "text": "honestly the hotel felt awful",
+      "predicted": "negative"
+    },
+    {
+      "text": "the concert was really wonderful",
+      "predicted": "positive"
+    }
+  ]
+}
