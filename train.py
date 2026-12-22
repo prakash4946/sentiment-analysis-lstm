@@ -20,7 +20,8 @@ EXAMPLES = [
 def main() -> dict:
     sentences, labels = generate_sentences(n_per_class=900, seed=42)
     train_s, y_train, test_s, y_test = train_test_split(sentences, labels)
-    vocab = Vocabulary(sentences)
+    # Vocabulary from the training split only (no test-set leakage).
+    vocab = Vocabulary(train_s)
     X_train, len_train = vocab.encode_batch(train_s)
     X_test, len_test = vocab.encode_batch(test_s)
 
