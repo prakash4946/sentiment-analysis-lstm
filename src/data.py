@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 
+MAX_SEQUENCE_LENGTH = 128
+
 POSITIVE_WORDS = [
     "good", "great", "excellent", "lovely", "brilliant",
     "enjoyable", "fantastic", "wonderful", "superb", "delightful",
@@ -80,12 +82,21 @@ class Vocabulary:
         return [self.token_to_id.get(tok, 1) for tok in sentence]
 
     def encode_batch(
-        self, sentences: list[list[str]]
+        self, sentences: list[list[str]],
+        max_length: int = MAX_SEQUENCE_LENGTH,
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Pad to the longest sentence; also return true lengths."""
-        encoded = [self.encode(s) for s in sentences]
-        lengths = np.array([len(e) for e in encoded])
-        padded = np.zeros((len(encoded), lengths.max()), dtype=int)
+        """Truncate to ``max_length``, pad, and return true lengths.
+
+        The cap bounds the padded matrix (and LSTM unroll) regardless of
+        input size; longer sequences are truncated, not allocated.
+        """
+        if isinstance(max_length, bool) or not isinstance(max_length, int) or max_length <= 0:
+            raise ValueError("max_length must be a positive integer")
+        cap = min(max_length, MAX_SEQUENCE_LENGTH)
+        encoded = [self.encode(s)[:cap] for s in sentences]
+        lengths = np.array([len(e) for e in encoded], dtype=int)
+        width = int(lengths.max()) if lengths.size else 0
+        padded = np.zeros((len(encoded), width), dtype=int)
         for i, e in enumerate(encoded):
             padded[i, : len(e)] = e
         return padded, lengths

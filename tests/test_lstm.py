@@ -49,7 +49,7 @@ class TestTraining(unittest.TestCase):
         cls.train_s, cls.y_train, cls.test_s, cls.y_test = train_test_split(
             sentences, labels
         )
-        cls.vocab = Vocabulary(sentences)
+        cls.vocab = Vocabulary(cls.train_s)
         X_train, len_train = cls.vocab.encode_batch(cls.train_s)
         cls.X_test, cls.len_test = cls.vocab.encode_batch(cls.test_s)
         cls.model = LSTMClassifier(len(cls.vocab)).fit(
@@ -79,6 +79,22 @@ class TestTraining(unittest.TestCase):
             sum(metrics["confusion"].values()), len(self.y_test)
         )
 
+
+
+class TestSecurityBounds(unittest.TestCase):
+    def test_encode_batch_truncates_long_sequences(self):
+        vocab = Vocabulary([["good", "movie"]])
+        X, lengths = vocab.encode_batch([["good"] * 10_000, ["good", "movie"]])
+        self.assertLessEqual(X.shape[1], 128)
+        self.assertEqual(int(lengths[0]), 128)
+        self.assertEqual(int(lengths[1]), 2)
+
+    def test_vocabulary_built_from_train_only(self):
+        from pathlib import Path
+        self.assertIn("Vocabulary(train_s)", Path("train.py").read_text())
+        vocab = Vocabulary([["good", "movie"]])
+        self.assertNotIn("testonlytoken", vocab.token_to_id)
+        self.assertEqual(vocab.encode(["testonlytoken"]), [1])  # <unk>
 
 if __name__ == "__main__":
     unittest.main()
